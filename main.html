@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <title>GREEN API</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 14px; padding: 30px; }
+    input[type="text"] { width: 280px; padding: 6px 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; display: block; }
+    textarea { width: 280px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; display: block; margin-bottom: 10px; }
+    button { padding: 7px 18px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; background: #f5f5f5; cursor: pointer; font-size: 14px; }
+    button:hover { background: #e8e8e8; }
+    #output { width: 420px; height: 500px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 13px; resize: none; }
+    td { vertical-align: top; padding-right: 40px; }
+    .label { margin-bottom: 4px; color: #333; }
+  </style>
+</head>
+<body>
+
+<table>
+  <tr>
+    <td>
+      <input type="text" id="idInstance" placeholder="idInstance"/>
+      <input type="text" id="apiToken" placeholder="ApiTokenInstance"/>
+      <br/>
+      <button onclick="getSettings()">getSettings</button>
+      <button onclick="getStateInstance()">getStateInstance</button>
+
+      <input type="text" id="msgPhone" placeholder="77771234567"/>
+      <textarea id="msgText" rows="4" placeholder="Hello World!"></textarea>
+      <button onclick="sendMessage()">sendMessage</button>
+
+      <input type="text" id="filePhone" placeholder="77771234567"/>
+      <input type="text" id="fileUrl" placeholder="https://my.site.com/img/horse.png"/>
+      <button onclick="sendFileByUrl()">sendFileByUrl</button>
+    </td>
+    <td>
+      <div class="label">Ответ:</div>
+      <textarea id="output" readonly></textarea>
+    </td>
+  </tr>
+</table>
+
+<script>
+  const BASE = 'https://api.green-api.com';
+  function id()    { return document.getElementById('idInstance').value.trim(); }
+  function token() { return document.getElementById('apiToken').value.trim(); }
+  function show(data) { document.getElementById('output').value = JSON.stringify(data, null, 2); }
+
+  async function getSettings() {
+    const r = await fetch(`${BASE}/waInstance${id()}/getSettings/${token()}`);
+    show(await r.json());
+  }
+  async function getStateInstance() {
+    const r = await fetch(`${BASE}/waInstance${id()}/getStateInstance/${token()}`);
+    show(await r.json());
+  }
+  async function sendMessage() {
+    const phone = document.getElementById('msgPhone').value.trim();
+    const text  = document.getElementById('msgText').value.trim();
+    const r = await fetch(`${BASE}/waInstance${id()}/sendMessage/${token()}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ chatId: phone.includes('@') ? phone : phone + '@c.us', message: text })
+    });
+    show(await r.json());
+  }
+  async function sendFileByUrl() {
+    const phone = document.getElementById('filePhone').value.trim();
+    const url   = document.getElementById('fileUrl').value.trim();
+    const r = await fetch(`${BASE}/waInstance${id()}/sendFileByUrl/${token()}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ chatId: phone.includes('@') ? phone : phone + '@c.us', urlFile: url, fileName: url.split('/').pop() || 'file' })
+    });
+    show(await r.json());
+  }
+</script>
+
+</body>
+</html>
